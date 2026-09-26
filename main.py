@@ -49,3 +49,23 @@ def add_session(session: StudySession):
     next_id += 1
     study_logs.append(new_session)
     return {"message": "Study session logged successfully!", "data": new_session} 
+
+#Route 5: Delete a study session with that given id
+@app.delete("/sessions/{session_id}")
+def delete_session(session_id: int):
+    for log in study_logs:
+        if log["id"] == session_id:
+            study_logs.remove(log)
+            return {'message': "Session deleted!", "data": log}
+    raise HTTPException(status_code=404, detail="Session not found")
+
+#Route 6: Update a study session with that given id
+@app.put("/sessions/{session_id}")
+def update_session(session_id: int, session: StudySession) :
+    for log in study_logs:
+        if log["id"] == session_id:
+            log["subject"] = session.subject
+            log["hours"] = session.hours
+            return {'message' : "Your session has been updated!", 'data': log}
+    raise HTTPException(status_code=404, detail= 'Session not found, sorry :()')
+
