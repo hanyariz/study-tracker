@@ -48,6 +48,19 @@ def get_total_hours():
         "total_hours": total,
         "message": f"You have studied for {total} hours so far! Keep it up!"
     }
+# Route 7: View how many hours you studied for a specifc subject
+@app.get("/stats")
+def get_stats():
+    totals = {}
+    for log in study_logs: 
+        subject = log["subject"].lower()
+        if subject in totals:
+            totals[subject] += log["hours"]
+        else:
+            totals[subject] = log["hours"]
+    return totals
+            
+            
 
 # Route 4: Add a new study session
 @app.post("/sessions")
