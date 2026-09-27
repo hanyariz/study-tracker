@@ -1,5 +1,6 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
+from datetime import date
 
 app = FastAPI()
 
@@ -11,6 +12,8 @@ next_id = 1
 class StudySession(BaseModel):
     subject: str
     hours: float = Field(..., gt=0, description="Hours must be greater than 0")
+    study_date: date = Field(default_factory=date.today)
+    study_notes: str | None = None
 
 # Home route
 @app.get("/")
@@ -19,10 +22,16 @@ def home():
 
 # Route 1: View all saved study sessions
 @app.get("/sessions")
-def get_sessions():
-    return {"total_sessions": len(study_logs), "logs": study_logs}
+def get_sessions(subject: str | None = None):
+    if subject is None:
+        return {"total_sessions": len(study_logs), "logs": study_logs}
+    matches = []
+    for log in study_logs:
+        if log["subject"].lower() == subject.lower():
+            matches.append(log)
+    return {"total_sessions": len(matches), "logs": matches}
 
-# Route 2: View a study sessions with that given id
+# Route 2: View a study session with that given id
 @app.get("/sessions/{session_id}")
 def get_session(session_id: int):
     for log in study_logs:
@@ -40,7 +49,7 @@ def get_total_hours():
         "message": f"You have studied for {total} hours so far! Keep it up!"
     }
 
-# Route 4: Add a new study session with that given id
+# Route 4: Add a new study session
 @app.post("/sessions")
 def add_session(session: StudySession):
     global next_id
@@ -59,13 +68,13 @@ def delete_session(session_id: int):
             return {'message': "Session deleted!", "data": log}
     raise HTTPException(status_code=404, detail="Session not found")
 
-#Route 6: Update a study session with that given id
+# Route 6: Update a study session with that given id
 @app.put("/sessions/{session_id}")
 def update_session(session_id: int, session: StudySession) :
     for log in study_logs:
         if log["id"] == session_id:
-            log["subject"] = session.subject
-            log["hours"] = session.hours
+            #instead of adding a line for each field, we can use the model_dump() method to update the log with the new session data
+            log.update(session.model_dump())
             return {'message' : "Your session has been updated!", 'data': log}
-    raise HTTPException(status_code=404, detail= 'Session not found, sorry :()')
+    raise HTTPException(status_code=404, detail= 'Session not found, sorry :(')
 
