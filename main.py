@@ -1,32 +1,8 @@
 from fastapi import FastAPI, HTTPException
 from sqlmodel import SQLModel, Field, create_engine, Session, select, func
 from datetime import date
-import json
-import os
 
 app = FastAPI()
-
-# Temporary storage for study logs (resets when server stops)
-study_logs = []
-DATA_FILE = "sessions.json"
-
- #check whether the file exist
-if os.path.exists(DATA_FILE):
-    with open(DATA_FILE,"r") as f:
-        study_logs = json.load(f) 
-
-#find the biggest ID so new sessions continue from there
-highest = 0
-for log in study_logs:
-    if log["id"] > highest:
-        highest = log["id"]
-next_id = highest + 1
-
-#opens the file for writing and creates it if it doesnt exist yet
-def save_logs():    
-    with open(DATA_FILE, "w") as f:
-        #writes your lost into the file as JSON text
-        json.dump(study_logs, f, indent =2)
 
 # This defines what structure a study log must have
 class StudySession(SQLModel):
@@ -97,7 +73,7 @@ def get_stats():
             
 
 # Route 4: Add a new study session
-#Changed the post route so new sessions get saved into the real databse instead of JSON
+#Changed the post route so new sessions get saved into the real databse
 @app.post("/sessions")
 def add_session(study_session: StudySession):
     #turns the users input into a table row (no id yet)
