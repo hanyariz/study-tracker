@@ -48,3 +48,28 @@ def test_delete():
 
     response = client.get("/sessions/1")
     assert response.status_code == 404
+
+def test_edit():
+    # 1. Create a session
+    response = client.post("/sessions", json={"subject": "Math", "hours": 2})
+    assert response.status_code == 200
+
+    # 2. Edit it with new values
+    response = client.put("/sessions/1", json={"subject": "History", "hours": 5})
+    assert response.status_code == 200
+
+    # 3. Check the new values
+    data = response.json()["data"]
+    assert data["subject"] == "History"
+    assert data["hours"] == 5
+
+def test_filter_by_subject():
+    client.post("/sessions", json={"subject": "Math", "hours": 2})
+    client.post("/sessions", json={"subject": "History", "hours": 3})
+
+    response = client.get("/sessions?subject=math")
+    assert response.status_code == 200
+
+    data = response.json()
+    assert data["total_sessions"] == 1
+    assert data["logs"][0]["subject"] == "Math"

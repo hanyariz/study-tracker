@@ -109,4 +109,4 @@ def update_session(session_id: int, study_session: StudySession) :
         db.add(record)
         db.commit()
         db.refresh(record)
-    return {"message" : f"Your session {record} is successfully updated!"}
+    return {"message" : f"Your session {record} is successfully updated!", "data" : record}
