@@ -73,3 +73,17 @@ def test_filter_by_subject():
     data = response.json()
     assert data["total_sessions"] == 1
     assert data["logs"][0]["subject"] == "Math"
+
+def test_stats():
+    client.post("/sessions", json={"subject": "Math", "hours": 2})
+    client.post("/sessions", json={"subject": "Math", "hours": 3})
+    client.post("/sessions", json={"subject": "History", "hours": 2})
+
+    #call the stats route
+    response = client.get("/stats")
+    assert response.status_code == 200
+
+    #check the totals
+    data = response.json()
+    assert data["math"] == 5
+    assert data["history"] == 2
