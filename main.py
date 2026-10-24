@@ -2,13 +2,16 @@ from fastapi import FastAPI, HTTPException
 from models import StudySession, StudySessionRecord
 from sqlmodel import Session, select, func
 from database import engine
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 
 app = FastAPI()
+app.mount("/static", StaticFiles(directory="static"), name="static")
 
 # Home route
 @app.get("/")
 def home():
-    return {"message": "Welcome to Hanya's personal study tracker API!"}
+    return FileResponse("static/index.html")
 
 # Route 1: View all saved study sessions
 @app.get("/sessions")

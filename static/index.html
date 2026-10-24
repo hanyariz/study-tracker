@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Tracker</title>
+</head>
+
+<body>
+  <h1>Study Tracker</h1>
+  <p>Log your study sessions and see your progress.</p>
+
+  <h2>Add a session</h2>
+  <form id="add-form">
+    <label>
+      Subject
+      <input type="text" id="subject" required>
+    </label>
+    <label>
+      Hours
+      <input type="number" id="hours" min="0.1" step="0.1" required>
+    </label>
+    <label>
+      Notes (optional)
+      <input type="text" id="notes">
+    </label>
+    <button type="submit">Save session</button>
+  </form>
+
+  <p id="message"></p>
+  <h2>Your sessions</h2>
+  <ul id="session-list"></ul>
+  <script>
+    async function loadSessions() {
+      const response = await fetch("/sessions");
+      const data = await response.json();
+      const list = document.getElementById("session-list");
+      /* Clears whatever is already on the list so there are no duplicates */ 
+      list.innerHTML = "";
+
+      for (const session of data.logs) {
+        const item = document.createElement("li");
+        item.textContent = `${session.subject} — ${session.hours} hours`;
+        list.appendChild(item);
+      }
+    }
+  loadSessions();
+    const form = document.getElementById("add-form");
+    const message = document.getElementById("message");
+  
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+  
+      const subject = document.getElementById("subject").value;
+      const hours = Number(document.getElementById("hours").value);
+      const study_notes = document.getElementById("notes").value || null;
+  
+      const response = await fetch("/sessions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ subject, hours, study_notes }),
+      });
+  
+      if (response.ok) {
+        message.textContent = "Session saved!";
+        form.reset();
+        loadSessions();
+      } else {
+        message.textContent = "Could not save. Check your hours are greater than 0.";
+      }
+    });
+  </script>
+</body>
+</html>
