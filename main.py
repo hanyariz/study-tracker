@@ -12,6 +12,13 @@ load_dotenv()
 app = FastAPI()
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
+# Make the browser check for a newer file on every load, so CSS/HTML edits show up
+@app.middleware("http")
+async def no_cache(request, call_next):
+    response = await call_next(request)
+    response.headers["Cache-Control"] = "no-cache"
+    return response
+
 # Home route
 @app.get("/")
 def home():
