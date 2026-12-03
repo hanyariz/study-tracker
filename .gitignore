@@ -3,3 +3,4 @@ __pycache__/
 sessions.json
 study.db
 test.db
+.env

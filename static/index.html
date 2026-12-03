@@ -4,67 +4,332 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Study Tracker</title>
+  <link rel="stylesheet" href="/static/styles.css">
 </head>
 
 <body>
-  <h1>Study Tracker</h1>
-  <p>Log your study sessions and see your progress.</p>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <a href="#overview" class="brand">
+          <span class="brand-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+            </svg>
+          </span>
+          <span>Study Tracker</span>
+        </a>
 
-  <h2>Add a session</h2>
-  <form id="add-form">
-    <label>
-      Subject
-      <input type="text" id="subject" required>
-    </label>
-    <label>
-      Hours
-      <input type="number" id="hours" min="0.1" step="0.1" required>
-    </label>
-    <label>
-      Notes (optional)
-      <input type="text" id="notes">
-    </label>
-    <button type="submit">Save session</button>
-  </form>
+        <p class="nav-label">Workspace</p>
+        <nav class="sidebar-nav" aria-label="Workspace">
+          <a href="#overview" class="nav-link is-active">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1"/>
+              <rect x="14" y="3" width="7" height="7" rx="1"/>
+              <rect x="3" y="14" width="7" height="7" rx="1"/>
+              <rect x="14" y="14" width="7" height="7" rx="1"/>
+            </svg>
+            Overview
+          </a>
+          <a href="#sessions" class="nav-link">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+            </svg>
+            Study sessions
+            <span class="nav-badge" id="nav-session-count">0</span>
+          </a>
+        </nav>
+      </div>
 
-  <p id="message"></p>
-  <h2>Your sessions</h2>
-  <ul id="session-list"></ul>
+      <div class="sidebar-bottom">
+        <div class="focus-card">
+          <span class="focus-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22c4-4 7-7.5 7-12a7 7 0 1 0-14 0c0 4.5 3 8 7 12z"/>
+              <circle cx="12" cy="10" r="2.5"/>
+            </svg>
+          </span>
+          <p>A little focus, every day. Make space for what you want to learn.</p>
+        </div>
+        <span class="settings-link" title="Coming soon — no accounts yet">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/>
+          </svg>
+          Settings
+          <span class="settings-soon">Soon</span>
+        </span>
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <p class="breadcrumb">
+          My workspace <span aria-hidden="true">/</span> <strong>Overview</strong>
+        </p>
+      </header>
+
+      <main class="page" id="overview">
+        <h1>Study Tracker</h1>
+        <p class="lede">Log your study sessions and see your progress.</p>
+
+        <div class="grid-top">
+          <section class="panel stats-panel">
+            <h2>Your progress</h2>
+            <div class="stats-grid">
+              <div class="stat-card">
+                <div class="stat-head">
+                  <p class="stat-label">Total hours</p>
+                  <span class="stat-icon" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="9"/>
+                      <path d="M12 7v5l3 2"/>
+                    </svg>
+                  </span>
+                </div>
+                <p class="stat-value" id="total-hours">0</p>
+                <p class="stat-caption">Time spent learning</p>
+              </div>
+              <div class="stat-card">
+                <div class="stat-head">
+                  <p class="stat-label">All Sessions</p>
+                  <span class="stat-icon" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                      <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                    </svg>
+                  </span>
+                </div>
+                <p class="stat-value" id="total-sessions">0</p>
+                <p class="stat-caption">Your logged study sessions</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel summary-panel" id="ai-coach">
+            <div class="summary-head">
+              <span class="summary-spark" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5L12 3z"/>
+                </svg>
+              </span>
+              <h2>AI study coach</h2>
+            </div>
+            <p class="summary-hint">Get a short coaching note based on your logged sessions.</p>
+            <button type="button" id="summary-button" class="btn-primary btn-block">
+              Get your personalized summary
+            </button>
+            <p id="summary-status" class="summary-status" aria-live="polite"></p>
+            <p id="summary-text" class="summary-text" hidden></p>
+          </section>
+        </div>
+
+        <div class="grid-bottom">
+          <section class="panel">
+            <h2>Add a session</h2>
+            <form id="add-form">
+              <label>
+                Subject
+                <input type="text" id="subject" placeholder="e.g. Biology" required>
+              </label>
+              <label>
+                Hours
+                <input type="number" id="hours" min="0.1" step="0.1" placeholder="e.g. 1.5" required>
+              </label>
+              <label>
+                Notes (optional)
+                <textarea id="notes" rows="3" placeholder="What did you work on?"></textarea>
+              </label>
+              <button type="submit" class="btn-primary btn-block">+ Save session</button>
+            </form>
+            <p id="message"></p>
+          </section>
+
+          <section class="panel sessions-panel" id="sessions">
+            <h2>Your sessions</h2>
+            <ul id="session-list"></ul>
+            <div class="sessions-footer">
+              <p id="sessions-count-label">Showing all 0 sessions</p>
+              <span class="sort-label">Newest first</span>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
   <script>
+    const form = document.getElementById("add-form");
+    const message = document.getElementById("message");
+    const navSessionCount = document.getElementById("nav-session-count");
+    const sessionsCountLabel = document.getElementById("sessions-count-label");
+
+    const bookIcon = `
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+      </svg>
+    `;
+
+    const trashIcon = `
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="3 6 5 6 21 6"/>
+        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+        <path d="M10 11v6M14 11v6"/>
+        <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+      </svg>
+    `;
+
+    async function loadStats() {
+      const totalResponse = await fetch("/total-hours");
+      const totalData = await totalResponse.json();
+      document.getElementById("total-hours").textContent = totalData.total_hours;
+      document.getElementById("total-sessions").textContent = totalData.total_sessions;
+      navSessionCount.textContent = totalData.total_sessions;
+    }
+
+    function updateSessionMeta(count) {
+      navSessionCount.textContent = count;
+      const noun = count === 1 ? "session" : "sessions";
+      sessionsCountLabel.textContent = `Showing all ${count} ${noun}`;
+    }
+
     async function loadSessions() {
       const response = await fetch("/sessions");
       const data = await response.json();
       const list = document.getElementById("session-list");
-      /* Clears whatever is already on the list so there are no duplicates */ 
       list.innerHTML = "";
 
-      for (const session of data.logs) {
+      const sessions = [...data.logs].sort((a, b) => {
+        if (a.study_date !== b.study_date) {
+          return a.study_date < b.study_date ? 1 : -1;
+        }
+        return (b.id || 0) - (a.id || 0);
+      });
+
+      updateSessionMeta(sessions.length);
+
+      if (sessions.length === 0) {
+        const empty = document.createElement("li");
+        empty.className = "empty-state";
+        empty.textContent = "No sessions yet. Add one on the left!";
+        list.appendChild(empty);
+        return;
+      }
+
+      for (const session of sessions) {
         const item = document.createElement("li");
-        item.textContent = `${session.subject} — ${session.hours} hours`;
+
+        const icon = document.createElement("span");
+        icon.className = "session-icon";
+        icon.innerHTML = bookIcon;
+
+        const info = document.createElement("div");
+        info.className = "session-info";
+        info.innerHTML = `
+          <strong>${session.subject}</strong>
+          <span class="session-date">${session.study_date}</span>
+          ${session.study_notes ? `<span class="notes">${session.study_notes}</span>` : ""}
+        `;
+
+        const meta = document.createElement("div");
+        meta.className = "session-meta";
+
+        const hours = document.createElement("span");
+        hours.className = "session-hours";
+        hours.textContent = `${session.hours} hours`;
+
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.className = "btn-delete";
+        deleteButton.innerHTML = `${trashIcon}<span>Delete</span>`;
+        deleteButton.addEventListener("click", async () => {
+          const deleteResponse = await fetch(`/sessions/${session.id}`, {
+            method: "DELETE",
+          });
+          if (deleteResponse.ok) {
+            message.textContent = "Session deleted!";
+            refreshPage();
+          } else {
+            message.textContent = "Could not delete session.";
+            refreshPage();
+          }
+        });
+
+        meta.appendChild(hours);
+        meta.appendChild(deleteButton);
+        item.appendChild(icon);
+        item.appendChild(info);
+        item.appendChild(meta);
         list.appendChild(item);
       }
     }
-  loadSessions();
-    const form = document.getElementById("add-form");
-    const message = document.getElementById("message");
-  
+
+    async function refreshPage() {
+      await loadSessions();
+      await loadStats();
+    }
+
+    const summaryButton = document.getElementById("summary-button");
+    const summaryStatus = document.getElementById("summary-status");
+    const summaryText = document.getElementById("summary-text");
+
+    summaryButton.addEventListener("click", async () => {
+      summaryButton.disabled = true;
+      summaryStatus.textContent = "Hmm lets see what help you need... sit tighty";
+      summaryText.hidden = true;
+
+      try {
+        const response = await fetch("/summary");
+        const data = await response.json();
+
+        if (!response.ok) {
+          summaryStatus.textContent =
+            data.detail || "Could not get a summary. Is Ollama open?";
+          return;
+        }
+
+        summaryStatus.textContent = "";
+        summaryText.textContent = data.summary;
+        summaryText.hidden = false;
+      } catch (error) {
+        summaryStatus.textContent = "Something went wrong. Try again.";
+      } finally {
+        summaryButton.disabled = false;
+      }
+    });
+
+    document.querySelectorAll(".sidebar-nav .nav-link").forEach((link) => {
+      link.addEventListener("click", () => {
+        document.querySelectorAll(".sidebar-nav .nav-link").forEach((el) => {
+          el.classList.remove("is-active");
+        });
+        link.classList.add("is-active");
+      });
+    });
+
+    refreshPage();
+
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
-  
+
       const subject = document.getElementById("subject").value;
       const hours = Number(document.getElementById("hours").value);
       const study_notes = document.getElementById("notes").value || null;
-  
+
       const response = await fetch("/sessions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ subject, hours, study_notes }),
       });
-  
+
+      const data = await response.json();
       if (response.ok) {
-        message.textContent = "Session saved!";
+        message.textContent = data.message;
         form.reset();
-        loadSessions();
+        refreshPage();
       } else {
         message.textContent = "Could not save. Check your hours are greater than 0.";
       }

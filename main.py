@@ -4,7 +4,11 @@ from sqlmodel import Session, select, func
 from database import engine
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
+import os
+import httpx
+from dotenv import load_dotenv
 
+load_dotenv()
 app = FastAPI()
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
@@ -98,3 +102,61 @@ def update_session(session_id: int, study_session: StudySession) :
         db.commit()
         db.refresh(record)
     return {"message" : f"Your session {record} is successfully updated!", "data" : record}
+
+@app.get("/summary")
+def get_summary():
+    # Uses Ollama running locally on your Mac (no cloud credits needed)
+    with Session(engine) as db:
+        records = db.exec(select(StudySessionRecord)).all()
+
+    if not records:
+        return {"summary": "No study sessions yet. Log a few sessions first, then try again."}
+
+    lines = []
+    for record in records:
+        note = record.study_notes or "no notes"
+        lines.append(
+            f"- {record.subject}: {record.hours} hours on {record.study_date} ({note})"
+        )
+    sessions_text = "\n".join(lines)
+
+    prompt = f"""You are a supportive study coach.
+Based on these study sessions, write a short summary (4-6 sentences):
+what the student focused on, where their time went, and 1-2 practical tips.
+
+Sessions:
+{sessions_text}
+"""
+
+    try:
+        response = httpx.post(
+            "http://127.0.0.1:11434/api/chat",
+            json={
+                "model": "llama3.2",
+                "stream": False,
+                "messages": [
+                    {"role": "system", "content": "You are a supportive study coach."},
+                    {"role": "user", "content": prompt},
+                ],
+            },
+            timeout=120.0,
+        )
+    except httpx.ConnectError:
+        raise HTTPException(
+            status_code=503,
+            detail="Ollama is not running. Open the Ollama app, then try again.",
+        )
+
+    if response.status_code != 200:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Ollama error {response.status_code}: {response.text}",
+        )
+
+    data = response.json()
+    try:
+        summary = data["message"]["content"]
+    except (KeyError, TypeError):
+        raise HTTPException(status_code=502, detail="Unexpected Ollama response")
+
+    return {"summary": summary}
